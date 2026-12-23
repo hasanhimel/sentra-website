@@ -25,8 +25,8 @@
   --warn: #8c4d08;
   --hold: #a6281c;
 
-  --leaf-ink: rgba(38, 34, 28, 0.36);
-  --leaf-ink-soft: rgba(38, 34, 28, 0.16);
+  --field-ink: rgba(38, 34, 28, 0.37);
+  --field-ink-soft: rgba(38, 34, 28, 0.15);
 
   --serif: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
   --sans: "Geist", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -59,8 +59,8 @@
     --warn: #e6a85c;
     --hold: #eb7a6e;
 
-    --leaf-ink: rgba(236, 228, 210, 0.18);
-    --leaf-ink-soft: rgba(236, 228, 210, 0.08);
+    --field-ink: rgba(236, 228, 210, 0.18);
+    --field-ink-soft: rgba(236, 228, 210, 0.08);
   }
 }
 
@@ -162,29 +162,29 @@ button, input, textarea {
   }
 }
 
-/* Ambient Hatched Shadow Layers */
-.canopy {
+/* Ambient Engraved Sentra Field Layers */
+.field {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
   opacity: 0;
-  animation: canopy-fade 1.6s var(--smooth-out) forwards;
+  animation: field-fade 1.6s var(--smooth-out) forwards;
 }
 
-@keyframes canopy-fade {
+@keyframes field-fade {
   to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .canopy {
+  .field {
     opacity: 1;
     animation: none;
   }
 }
 
-.canopy__layer {
+.field__layer {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -192,7 +192,7 @@ button, input, textarea {
   display: block;
 }
 
-.canopy__layer--back {
+.field__layer--back {
   filter: blur(8px);
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 5L5 -1M0 6L6 0M5 7L7 5' stroke='%23000' stroke-width='0.95'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 5L5 -1M0 6L6 0M5 7L7 5' stroke='%23000' stroke-width='0.95'/%3E%3C/svg%3E");
@@ -200,7 +200,7 @@ button, input, textarea {
   mask-size: 6px 6px;
 }
 
-.canopy__layer--front {
+.field__layer--front {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M-1 3L3 -1M0 4L4 0M3 5L5 3' stroke='%23000' stroke-width='0.85'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M-1 3L3 -1M0 4L4 0M3 5L5 3' stroke='%23000' stroke-width='0.85'/%3E%3C/svg%3E");
   -webkit-mask-size: 4px 4px;
