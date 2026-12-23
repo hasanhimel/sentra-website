@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentra — Pre-payment scam risk check for mobile wallets</title>
+  <meta name="description" content="Open-source pre-payment risk engine that checks a mobile-money payment before confirmation and decides allow, warn, or hold — with plain reasons in Bangla and English.">
+  <meta property="og:title" content="Sentra — Pre-payment scam risk check for mobile wallets">
+  <meta property="og:description" content="Checks a mobile-money payment before the customer taps Confirm and decides allow, warn, or hold with plain reasons in বাংলা and English. MIT-licensed open-source project.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- =====================================================================
+       Header & Responsive Navigation
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-brand" href="#top" aria-label="Sentra home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#121211"/>
+          <path d="M16 5.5L24.5 8.5V15.5C24.5 21 20.8 24.6 16 26.5C11.2 24.6 7.5 21 7.5 15.5V8.5L16 5.5Z" stroke="#FAF9F6" stroke-width="1.75" stroke-linejoin="round"/>
+          <rect x="13" y="12" width="2.2" height="8" rx="1" fill="#FAF9F6"/>
+          <rect x="16.8" y="12" width="2.2" height="8" rx="1" fill="#FAF9F6"/>
+        </svg>
+        <span>Sentra</span>
+        <span class="brand-version">v0.1.0</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <button
+          class="menu-button"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 4.25H13.5M2.5 8H13.5M2.5 11.75H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>Menu</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="#problem">The problem</a></li>
+          <li><a href="#simulator">Simulation</a></li>
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#results">Local results</a></li>
+          <li><a href="#api">API</a></li>
+          <li><a href="#quick-start">Quick start</a></li>
+          <li>
+            <a class="nav-cta" href="https://github.com/hasanhimel/sentra" target="_blank" rel="noopener noreferrer">
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===================================================================
+         Hero
+         =================================================================== -->
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-kicker">Open-source pre-payment risk check · MIT License · Python 3.10+</p>
+          <h1>Stop scam payments before the customer taps Confirm.</h1>
+          <p class="hero-lead">
+            Sentra checks a mobile-money payment in the few seconds before money leaves the wallet and decides
+            <strong>allow</strong>, <strong>warn</strong>, or <strong>hold</strong> — with plain reasons in
+            <span class="bn">বাংলা</span> and English.
+          </p>
+
+          <blockquote class="hero-quote">
+            <p class="hero-quote-bn">“ভাই, ভুল করে আপনার নাম্বারে টাকা চলে গেছে। ফেরত দিন।”</p>
+            <p class="hero-quote-en">
+              “Bhai, I sent money to your number by mistake. Please send it back.” — In Bangladesh and other mobile-money markets, most fraud is a phone call, not hacking.
+            </p>
+          </blockquote>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#simulator">Try interactive simulation</a>
+            <a class="btn btn-secondary" href="https://github.com/hasanhimel/sentra" target="_blank" rel="noopener noreferrer">
+              View source on GitHub <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div class="hero-meta" aria-label="Core stack and properties">
+            <span>FastAPI</span>
+            <span>scikit-learn</span>
+            <span>NetworkX</span>
+            <span>Docker-ready</span>
+            <span>No external API calls</span>
+            <span>Synthetic test data</span>
+          </div>
+        </div>
+
+        <!-- Interactive Generic Wallet Preview -->
+        <aside class="surface-card hero-stage" aria-label="Generic wallet decision preview">
+          <div class="stage-header">
+            <span class="stage-caption">Generic wallet mock-up</span>
+            <div class="state-switcher" role="group" aria-label="Preview decision state">
+              <button type="button" class="state-btn" data-hero-state="allow" aria-pressed="false">○ Allow</button>
+              <button type="button" class="state-btn" data-hero-state="warn" aria-pressed="false">◐ Warn</button>
+              <button type="button" class="state-btn" data-hero-state="hold" aria-pressed="true">● Hold</button>
+            </div>
+          </div>
+
+          <div class="phone-shell">
+            <div class="phone-screen" aria-live="polite">
+              <div>
+                <div class="phone-statusbar">
+                  <span>09:41</span>
+                  <span id="hero-call-pill" class="call-pill">● On call · 03:12</span>
+                  <span>5G</span>
+                </div>
+
+                <div class="phone-head mt-1">
+                  <div id="hero-phone-title-bn" class="phone-title-bn">পেমেন্ট আটকে রাখা হয়েছে</div>
+                  <div id="hero-phone-title-en" class="phone-title-en">Wait. This looks like a scam.</div>
+                </div>
+
+                <div class="phone-payment-strip mt-1">
+                  <span id="hero-phone-amount" class="phone-amount">৳15,000</span>
+                  <span id="hero-phone-recipient" class="phone-recipient">X013 (new · flagged mule)</span>
+                </div>
+
+                <div id="hero-phone-hold" class="phone-hold-box mt-1">
+                  <div>
+                    <div class="phone-hold-mins">60 min</div>
+                    <div class="mono" style="font-size: 0.66rem; color: var(--hold-ink);">COOLING-OFF</div>
+                  </div>
+                  <p class="phone-hold-copy">Your money stays in your wallet. Hang up and check with someone you trust.</p>
+                </div>
+
+                <ul id="hero-phone-reasons" class="phone-reasons mt-1" aria-label="Reasons returned by Sentra"></ul>
+              </div>
+
+              <div class="phone-cta">
+                <div id="hero-phone-cta-primary" class="phone-btn-primary">Cancel Payment</div>
+                <div id="hero-phone-cta-secondary" class="phone-btn-secondary">60-minute cooling-off · money stays in wallet</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-meter">
+            <div class="stage-meter-top">
+              <span id="hero-decision-badge" class="decision-badge" data-decision="hold">● HOLD · 60 MIN</span>
+              <span class="mono" style="font-size: 0.78rem; color: var(--ink-muted);">
+                Risk <strong id="hero-risk-num" class="stage-risk-num">0.905</strong>
+              </span>
+            </div>
+
+            <div class="risk-meter-track" aria-hidden="true">
+              <div id="hero-meter-fill" class="risk-meter-fill" data-decision="hold" style="inline-size: 91%;"></div>
+            </div>
+            <div class="risk-meter-marks" aria-hidden="true">
+              <span class="risk-mark" style="inset-inline-start: 35%;">0.35 warn</span>
+              <span class="risk-mark" style="inset-inline-start: 70%;">0.70 hold</span>
+            </div>
+
+            <p id="hero-equation" class="mono" style="font-size: 0.72rem; color: var(--ink-secondary);"></p>
+            <p id="hero-stage-caption" class="stage-footnote">
+              Generic wallet mock-up (not any provider's app) — real API output from Sentra's README example.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Section 01 — The Problem & Three Decisions
+         =================================================================== -->
+    <section id="problem" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker"><span class="section-kicker-num">01</span> The problem</p>
+          <h2>Most fraud tools act after the complaint, when the money is already cashed out.</h2>
+          <p class="section-lead">
+            A victim is talked into sending money during a phone call, and the scammer cashes it out at an agent within minutes.
+            Sentra sits in the seconds before <em>Confirm</em> — the only moment the money can still be saved — while keeping the customer in control.
+          </p>
+        </div>
+
+        <div class="decision-grid">
+          <article class="surface-card decision-card">
+            <div class="decision-card-top">
+              <span class="decision-badge" data-decision="allow">○ Allow</span>
+              <span class="decision-range">risk &lt; 0.35</span>
+            </div>
+            <h3>Nothing interrupts the flow</h3>
+            <p>
+              Ordinary transfers to saved contacts or normal amounts pass straight through to the wallet's normal confirmation screen.
+            </p>
+          </article>
+
+          <article class="surface-card decision-card">
+            <div class="decision-card-top">
+              <span class="decision-badge" data-decision="warn">◐ Warn</span>
+              <span class="decision-range">0.35 ≤ risk &lt; 0.70</span>
+            </div>
+            <h3>A pause screen with plain reasons</h3>
+            <p>
+              Shows the specific warning signs in <span class="bn">বাংলা</span> and English so the sender can stop and think. A warning can still be overridden.
+            </p>
+          </article>
+
+          <article class="surface-card decision-card">
+            <div class="decision-card-top">
+              <span class="decision-badge" data-decision="hold">● Hold</span>
+              <span class="decision-range">risk ≥ 0.70</span>
+            </div>
+            <h3>60-minute cooling-off period</h3>
+            <p>
+              Delays the transfer for 60 minutes with a prominent <em>Cancel</em> button. The money stays in the customer's wallet while they hang up and verify.
+            </p>
+          </article>
+        </div>
+
+        <div class="surface-card sequence-panel">
+          <div class="sequence-panel-head">
+            <h3>Where Sentra fits in a payment</h3>
+            <span class="mono" style="font-size: var(--text-xs); color: var(--ink-muted);">POST /v1/payments/check → POST /v1/payments/completed</span>
+          </div>
+
+          <svg viewBox="0 0 960 220" width="960" height="220" role="img" aria-labelledby="seq-title seq-desc">
+            <title id="seq-title">Payment check sequence between Customer, Wallet app, and Sentra API</title>
+            <desc id="seq-desc">Customer enters number and amount and taps Send. Wallet app calls POST /v1/payments/check on Sentra API, which returns allow, warn, or hold with reasons in Bangla and English. Wallet app shows normal confirm, pause screen, or 60-minute hold. Once a payment goes through, Wallet app records it with POST /v1/payments/completed.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#121211" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+
+            <!-- Columns -->
+            <rect x="20" y="16" width="180" height="40" rx="8" fill="#FAF9F6" stroke="#121211"/>
+            <text x="110" y="41" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600" fill="#121211">1. Customer</text>
+
+            <rect x="390" y="16" width="180" height="40" rx="8" fill="#FAF9F6" stroke="#121211"/>
+            <text x="480" y="41" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600" fill="#121211">2. Wallet app</text>
+
+            <rect x="760" y="16" width="180" height="40" rx="8" fill="#121211"/>
+            <text x="850" y="41" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="600" fill="#FAF9F6">3. Sentra API</text>
+
+            <!-- Lifelines -->
+            <line x1="110" y1="56" x2="110" y2="206" stroke="#C6C3BB" stroke-dasharray="4 4"/>
+            <line x1="480" y1="56" x2="480" y2="206" stroke="#C6C3BB" stroke-dasharray="4 4"/>
+            <line x1="850" y1="56" x2="850" y2="206" stroke="#C6C3BB" stroke-dasharray="4 4"/>
+
+            <!-- Step 1 -->
+            <line x1="110" y1="90" x2="472" y2="90" stroke="#121211" stroke-width="1.4" marker-end="url(#arrow)"/>
+            <text x="295" y="82" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="#4D4B47">Enters number &amp; amount, taps Send</text>
+
+            <!-- Step 2 -->
+            <line x1="480" y1="114" x2="842" y2="114" stroke="#121211" stroke-width="1.4" marker-end="url(#arrow)"/>
+            <text x="665" y="106" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#121211">POST /v1/payments/check</text>
+
+            <!-- Step 3 -->
+            <line x1="850" y1="142" x2="488" y2="142" stroke="#121211" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+            <text x="665" y="134" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#4D4B47">action + risk + reasons (bn, en)</text>
+
+            <!-- Step 4 -->
+            <line x1="480" y1="168" x2="118" y2="168" stroke="#121211" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+            <text x="295" y="160" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#4D4B47">○ Confirm  ·  ◐ Pause with reasons  ·  ● 60-min hold</text>
+
+            <!-- Step 5 -->
+            <line x1="480" y1="196" x2="842" y2="196" stroke="#6D6A64" stroke-width="1.3" marker-end="url(#arrow)"/>
+            <text x="665" y="188" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6D6A64">POST /v1/payments/completed (once finished)</text>
+          </svg>
+
+          <p class="sequence-tip">
+            <strong>Fail-open integration tip:</strong> Give <code>/v1/payments/check</code> a short timeout (for example 300 ms) and let the payment proceed normally if Sentra doesn't answer in time. A fraud check should never become the reason a real payment fails.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Section 02 — Interactive Simulation Lab
+         =================================================================== -->
+    <section id="simulator" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker"><span class="section-kicker-num">02</span> Interactive simulation</p>
+          <h2>Test Sentra's exact formulas in your browser.</h2>
+          <p class="section-lead">
+            Adjust payment inputs, paste a Bangla, Banglish, or English message, or inspect a simulated mule network to see how Sentra combines independent warning signs into an explainable decision.
+          </p>
+        </div>
+
+        <div class="truth-banner" role="note">
+          <span class="truth-tag">Simulation</span>
+          <p>
+            <strong>Client-side simulation, not a live server:</strong> This workbench runs Sentra's exact noisy-OR risk rules (<code>sentra/risk.py</code>),
+            all 8 named message regex signals + safe OTP guard (<code>sentra/messages.py</code> in signal-only mode), and the mule scoring formula (<code>sentra/graph.py</code>) locally in JavaScript.
+            The Python API additionally blends a trained TF-IDF character n-gram logistic regression model (60% model, 40% signals) trained on synthetic seed data.
+          </p>
+        </div>
+
+        <div class="surface-card sim-shell mt-3" data-tabs>
+          <div class="tablist-bar" role="tablist" aria-label="Sentra interactive simulations">
+            <button type="button" role="tab" id="tab-payment" aria-selected="true" tabindex="0">
+              1. Payment risk engine
+            </button>
+            <button type="button" role="tab" id="tab-message" aria-selected="false" tabindex="-1">
+              2. Bangla / Banglish message signals
+            </button>
+            <button type="button" role="tab" id="tab-mule" aria-selected="false" tabindex="-1">
+              3. Mule-ring scorer
+            </button>
+          </div>
+
+          <!-- TAB 1: Payment Risk Simulator -->
+          <div role="tabpanel" aria-labelledby="tab-payment" tabindex="0">
+            <div class="tabpanel-inner">
+              <div class="preset-row" role="group" aria-label="Payment simulation presets">
+                <span class="preset-label">Presets:</span>
+                <button type="button" class="preset-btn" data-payment-preset="normal" aria-pressed="false">Saved contact · ৳650</button>
+                <button type="button" class="preset-btn" data-payment-preset="callNew" aria-pressed="false">On call + new number</button>
+                <button type="button" class="preset-btn" data-payment-preset="scamHold" aria-pressed="true">Scam call + SMS + mule</button>
+                <button type="button" class="preset-btn" data-payment-preset="reported" aria-pressed="false">Reported + new account</button>
+              </div>
+
+              <div class="sim-grid">
+                <form id="payment-sim-form" class="sim-form" onsubmit="return false;">
+                  <div class="toggle-list">
+                    <label class="toggle-card" for="sim-new-recipient">
+                      <input type="checkbox" id="sim-new-recipient" checked>
+                      <span>
+                        <span class="toggle-title">New recipient</span>
+                        <span class="toggle-sub">Never paid before (+0.15)</span>
+                      </span>
+                    </label>
+
+                    <label class="toggle-card" for="sim-on-call">
+                      <input type="checkbox" id="sim-on-call" checked>
+                      <span>
+                        <span class="toggle-title">On a phone call</span>
+                        <span class="toggle-sub">+0.45 if new, +0.20 if known</span>
+                      </span>
+                    </label>
+                  </div>
+
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="sim-amount">Amount (৳)</label>
+                      <input class="text-input" type="number" id="sim-amount" min="1" max="10000000" step="50" value="15000">
+                    </div>
+
+                    <div class="field">
+                      <label for="sim-account-age">Recipient account age (days)</label>
+                      <input class="text-input" type="number" id="sim-account-age" min="0" max="3650" value="120" placeholder="Optional">
+                      <span class="field-help">Fires <code>NEW_ACCOUNT</code> (+0.20) if &lt; 30 days.</span>
+                    </div>
+                  </div>
+
+                  <label class="toggle-card" for="sim-baseline">
+                    <input type="checkbox" id="sim-baseline" checked>
+                    <span>
+                      <span class="toggle-title">Compare against sender history (৳500, ৳700, ৳600, ৳800)</span>
+                      <span class="toggle-sub">Computes log-scale z-score from <code>_amount_unusualness()</code> (needs 3+ past payments, weight up to 0.35).</span>
+                    </span>
+                  </label>
+
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="sim-reports">
+                        <span>Unique scam reports</span>
+                        <span id="sim-reports-val" class="field-value">0 reports</span>
+                      </label>
+                      <input class="range-input" type="range" id="sim-reports" min="0" max="6" step="1" value="0">
+                      <span class="field-help">0.30 + 0.12 per reporter (cap 0.90).</span>
+                    </div>
+
+                    <div class="field">
+                      <label for="sim-mule-score">
+                        <span>Recipient mule score</span>
+                        <span id="sim-mule-val" class="field-value">0.97</span>
+                      </label>
+                      <input class="range-input" type="range" id="sim-mule-score" min="0" max="1" step="0.01" value="0.97">
+                      <span class="field-help">Fires when ≥ 0.40 (weight 0.6 × score).</span>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="sim-message">Optional SMS or chat message behind the payment</label>
+                    <textarea class="textarea-input bn" id="sim-message" rows="3" placeholder="Paste a Bangla, Banglish, or English message..."></textarea>
+                    <span class="field-help">Scored with Sentra's 8 named regex signals (fires <code>SCAM_MESSAGE</code> at ≥ 0.50 with weight 0.6 × prob).</span>
+                  </div>
+                </form>
+
+                <div class="sim-output" aria-live="polite">
+                  <div class="sim-output-head">
+                    <span id="sim-decision-badge" class="decision-badge" data-decision="hold">● HOLD · 60 MIN</span>
+                    <div class="sim-score-display">
+                      <span class="mono" style="font-size: var(--text-xs); color: var(--ink-muted);">COMBINED RISK</span>
+                      <span id="sim-score-num" class="sim-score-big">0.000</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="risk-meter-track" aria-hidden="true">
+                      <div id="sim-meter-fill" class="risk-meter-fill" data-decision="hold"></div>
+                    </div>
+                    <div class="risk-meter-marks" aria-hidden="true">
+                      <span class="risk-mark" style="inset-inline-start: 35%;">0.35 warn</span>
+                      <span class="risk-mark" style="inset-inline-start: 70%;">0.70 hold</span>
+                    </div>
+                  </div>
+
+                  <p id="sim-cooling-note" style="font-size: var(--text-sm);"></p>
+
+                  <div id="sim-equation" class="sim-equation"></div>
+
+                  <ul id="sim-reasons-list" class="reason-list" aria-label="Triggered payment risk reasons"></ul>
+
+                  <details class="json-disclosure">
+                    <summary>Inspect simulated JSON response</summary>
+                    <pre><code id="sim-json-out"></code></pre>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Scam-Message Signal Checker -->
+          <div role="tabpanel" aria-labelledby="tab-message" hidden="until-found">
+            <div class="tabpanel-inner">
+              <div id="msg-presets" class="preset-row" role="group" aria-label="Synthetic message examples">
+                <span class="preset-label">Synthetic examples:</span>
+              </div>
+
+              <div class="sim-grid">
+                <div class="sim-form">
+                  <div class="field">
+                    <label for="msg-sim-input">Message text (বাংলা · Banglish · English)</label>
+                    <textarea id="msg-sim-input" class="textarea-input bn" rows="5" placeholder="Type or select a synthetic message to test Sentra's 8 named scam signals..."></textarea>
+                    <span class="field-help">
+                      Try an official OTP warning like “আপনার OTP কাউকে দেবেন না” to verify Sentra's <code>_SAFE_SECRET_CONTEXT</code> guard does not flag it.
+                    </span>
+                  </div>
+
+                  <div class="truth-banner">
+                    <span class="truth-tag">Signal mode</span>
+                    <p>
+                      Matches <code>MessageDetector(None)</code> in <code>sentra/messages.py</code>: combines matched signals via noisy-OR. Running the Python server also loads the char n-gram logistic regression model trained on <code>messages_synthetic.csv</code>.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="sim-output" aria-live="polite">
+                  <div class="sim-output-head">
+                    <span id="msg-decision-badge" class="decision-badge" data-decision="hold">● SCAM LIKELY</span>
+                    <div class="sim-score-display">
+                      <span class="mono" style="font-size: var(--text-xs); color: var(--ink-muted);">SIGNAL PROB</span>
+                      <span id="msg-score-num" class="sim-score-big">0.0000</span>
+                    </div>
+                  </div>
+
+                  <div class="risk-meter-track" aria-hidden="true">
+                    <div id="msg-meter-fill" class="risk-meter-fill" data-decision="hold"></div>
+                  </div>
+
+                  <div id="msg-safe-note" class="truth-banner" hidden>
+                    <span class="truth-tag">Safe guard</span>
+                    <p>
+                      <strong>Genuine provider warning recognised:</strong> Phrases telling you <em>not</em> to share an OTP or PIN suppress <code>ASKS_SECRET</code> so legitimate bank/wallet alerts are not flagged.
+                    </p>
+                  </div>
+
+                  <ul id="msg-signals-list" class="reason-list" aria-label="Matched scam signals"></ul>
+
+                  <details class="json-disclosure">
+                    <summary>Inspect simulated JSON response</summary>
+                    <pre><code id="msg-json-out"></code></pre>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Mule-Ring Scorer -->
+          <div role="tabpanel" aria-labelledby="tab-mule" hidden="until-found">
+            <div class="tabpanel-inner">
+              <div class="sim-grid">
+                <div class="sim-form">
+                  <div class="mule-svg-wrap">
+                    <p class="mono" style="font-size: 0.72rem; color: var(--ink-muted); margin-block-end: 0.65rem;">
+                      SIMULATED NETWORK · CLICK AN ACCOUNT TO INSPECT ITS SCORE
+                    </p>
+                    <svg viewBox="0 0 560 275" width="560" height="275" role="img" aria-label="Simulated mule ring contrasted with a busy shop">
+                      <!-- Ring outline -->
+                      <rect x="135" y="22" width="218" height="218" rx="18" fill="#FCECEB" fill-opacity="0.45" stroke="#AE2318" stroke-dasharray="5 4"/>
+                      <text x="244" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="#AE2318">RING GROUPED FOR BLOCKING</text>
+
+                      <!-- Edges: victims -> mules -->
+                      <g stroke="#C6C3BB" stroke-width="1.2">
+                        <line x1="48" y1="64" x2="178" y2="92"/>
+                        <line x1="48" y1="92" x2="178" y2="92"/>
+                        <line x1="48" y1="120" x2="178" y2="148"/>
+                        <line x1="48" y1="148" x2="178" y2="148"/>
+                        <line x1="48" y1="176" x2="178" y2="204"/>
+                        <line x1="48" y1="204" x2="178" y2="204"/>
+                      </g>
+
+                      <!-- Edges: mules -> collector -> agents -->
+                      <g stroke="#121211" stroke-width="1.5">
+                        <line x1="202" y1="92" x2="296" y2="148"/>
+                        <line x1="202" y1="148" x2="296" y2="148"/>
+                        <line x1="202" y1="204" x2="296" y2="148"/>
+                        <line x1="334" y1="148" x2="394" y2="112"/>
+                        <line x1="334" y1="148" x2="394" y2="184"/>
+                      </g>
+
+                      <!-- Victim dots -->
+                      <g fill="#FFFFFF" stroke="#6D6A64" stroke-width="1.2">
+                        <circle cx="42" cy="64" r="6"/>
+                        <circle cx="42" cy="92" r="6"/>
+                        <circle cx="42" cy="120" r="6"/>
+                        <circle cx="42" cy="148" r="6"/>
+                        <circle cx="42" cy="176" r="6"/>
+                        <circle cx="42" cy="204" r="6"/>
+                      </g>
+                      <text x="42" y="232" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#6D6A64">Strangers</text>
+
+                      <!-- Other layer-1 mules -->
+                      <circle cx="190" cy="92" r="13" fill="#FFFFFF" stroke="#121211" stroke-width="1.3"/>
+                      <text x="190" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#121211">X011</text>
+
+                      <circle cx="190" cy="204" r="13" fill="#FFFFFF" stroke="#121211" stroke-width="1.3"/>
+                      <text x="190" y="208" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#121211">X012</text>
+
+                      <!-- Clickable Layer-1 Mule X013 -->
+                      <g class="mule-node" role="button" tabindex="0" data-mule-node="X013" data-kind="mule" aria-pressed="true" aria-label="Inspect simulated layer-1 mule account X013">
+                        <circle class="node-ring" cx="190" cy="148" r="22" fill="none" stroke="transparent"/>
+                        <circle cx="190" cy="148" r="16" fill="#121211"/>
+                        <text x="190" y="152" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="#FAF9F6">X013</text>
+                      </g>
+
+                      <!-- Clickable Collector C01 -->
+                      <g class="mule-node" role="button" tabindex="0" data-mule-node="C01" data-kind="collector" aria-pressed="false" aria-label="Inspect simulated collector account C01">
+                        <circle class="node-ring" cx="315" cy="148" r="24" fill="none" stroke="transparent"/>
+                        <circle cx="315" cy="148" r="18" fill="#121211"/>
+                        <text x="315" y="152" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#FAF9F6">C01</text>
+                      </g>
+
+                      <!-- Cash-out agents -->
+                      <g fill="#FFFFFF" stroke="#4D4B47" stroke-width="1.2">
+                        <rect x="394" y="98" width="38" height="26" rx="6"/>
+                        <rect x="394" y="170" width="38" height="26" rx="6"/>
+                      </g>
+                      <text x="413" y="115" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#4D4B47">A04</text>
+                      <text x="413" y="187" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#4D4B47">A19</text>
+                      <text x="413" y="214" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#6D6A64">Agents</text>
+
+                      <!-- Contrast box: Busy Shop M012 -->
+                      <line x1="450" y1="26" x2="450" y2="246" stroke="#E4E2DC"/>
+                      <text x="505" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#1B5E3A">CONTRAST</text>
+                      <g stroke="#C6C3BB" stroke-width="1.1">
+                        <line x1="468" y1="78" x2="505" y2="132"/>
+                        <line x1="486" y1="70" x2="505" y2="132"/>
+                        <line x1="524" y1="70" x2="505" y2="132"/>
+                        <line x1="542" y1="78" x2="505" y2="132"/>
+                      </g>
+                      <g class="mule-node" role="button" tabindex="0" data-mule-node="M012" data-kind="shop" aria-pressed="false" aria-label="Inspect simulated busy shop account M012">
+                        <circle class="node-ring" cx="505" cy="148" r="24" fill="none" stroke="transparent"/>
+                        <circle cx="505" cy="148" r="18" fill="#EAF6EF" stroke="#1B5E3A" stroke-width="1.5"/>
+                        <text x="505" y="152" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="#1B5E3A">M012</text>
+                      </g>
+                      <text x="505" y="188" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" fill="#121211">Busy shop</text>
+                      <text x="505" y="203" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#6D6A64">Keeps funds</text>
+                      <text x="505" y="218" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#1B5E3A">Not flagged</text>
+                    </svg>
+                  </div>
+
+                  <div class="field">
+                    <label for="mule-senders">
+                      <span>Unique senders (fan-in, ref = 12)</span>
+                      <span id="mule-senders-val" class="field-value">16 unique senders</span>
+                    </label>
+                    <input class="range-input" type="range" id="mule-senders" min="1" max="24" step="1" value="16">
+                  </div>
+
+                  <div class="field">
+                    <label for="mule-passthrough">
+                      <span>Pass-through ratio (money out / money in)</span>
+                      <span id="mule-passthrough-val" class="field-value">97% leaves</span>
+                    </label>
+                    <input class="range-input" type="range" id="mule-passthrough" min="0" max="100" step="1" value="97">
+                  </div>
+
+                  <div class="field">
+                    <label for="mule-hold">
+                      <span>Median hold time before leaving (minutes)</span>
+                      <span id="mule-hold-val" class="field-value">11 min median hold</span>
+                    </label>
+                    <input class="range-input" type="range" id="mule-hold" min="1" max="360" step="1" value="11">
+                  </div>
+                </div>
+
+                <div class="sim-output" aria-live="polite">
+                  <div class="sim-output-head">
+                    <span id="mule-decision-badge" class="decision-badge" data-decision="hold">● FLAGGED AS MULE (≥ 0.60)</span>
+                    <div class="sim-score-display">
+                      <span class="mono" style="font-size: var(--text-xs); color: var(--ink-muted);">MULE SCORE</span>
+                      <span id="mule-score-num" class="sim-score-big">0.968</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="risk-meter-track" aria-hidden="true">
+                      <div id="mule-meter-fill" class="risk-meter-fill" data-decision="hold"></div>
+                    </div>
+                    <div class="risk-meter-marks" aria-hidden="true">
+                      <span class="risk-mark" style="inset-inline-start: 40%;">0.40 risk input</span>
+                      <span class="risk-mark" style="inset-inline-start: 60%;">0.60 ring flag</span>
+                    </div>
+                  </div>
+
+                  <div id="mule-breakdown" class="sim-equation"></div>
+
+                  <div class="reason-item">
+                    <div id="mule-node-title" class="reason-code">X013 · Layer-1 Mule Account (Simulated)</div>
+                    <p id="mule-node-summary" class="reason-en"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Section 03 — Architecture: Three Standalone Parts
+         =================================================================== -->
+    <section id="how-it-works" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker"><span class="section-kicker-num">03</span> How it works</p>
+          <h2>Three standalone parts that compose into one explainable decision.</h2>
+          <p class="section-lead">
+            Every part of Sentra can run on its own or feed the payment risk engine. Because factors combine with a noisy-OR instead of a black box, every warning cites the exact reasons behind it.
+          </p>
+        </div>
+
+        <div class="surface-card arch-diagram-card">
+          <svg viewBox="0 0 1040 310" width="1040" height="310" role="img" aria-labelledby="arch-title arch-desc">
+            <title id="arch-title">Sentra architecture: five inputs flow through two detectors into the noisy-OR risk engine</title>
+            <desc id="arch-desc">Payment request, sender history, scam reports, message text (via scam-message detector), and transaction network (via mule detection) feed the noisy-OR risk engine, producing allow, warn, or hold with reasons in Bangla and English.</desc>
+            <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#6D6A64" letter-spacing="1.2">
+              <text x="16" y="22">01 · INPUTS</text>
+              <text x="330" y="22">02 · DETECTORS</text>
+              <text x="615" y="22">03 · RISK ENGINE</text>
+              <text x="860" y="22">04 · DECISION</text>
+            </g>
+
+            <!-- Connectors -->
+            <g fill="none" stroke="#C6C3BB" stroke-width="1.3">
+              <path d="M276 62 C 420 62, 500 120, 615 120"/>
+              <path d="M276 116 C 420 116, 500 145, 615 145"/>
+              <path d="M276 170 C 420 170, 500 170, 615 170"/>
+              <path d="M276 224 L 330 224"/>
+              <path d="M558 224 C 588 224, 590 195, 615 195"/>
+              <path d="M276 278 L 330 278"/>
+              <path d="M558 278 C 594 278, 590 220, 615 220"/>
+              <path d="M805 170 C 832 170, 832 95, 860 95"/>
+              <path d="M805 170 L 860 170"/>
+              <path d="M805 170 C 832 170, 832 245, 860 245"/>
+            </g>
+
+            <!-- Inputs -->
+            <g font-family="Plus Jakarta Sans, sans-serif">
+              <rect x="16" y="40" width="260" height="44" rx="8" fill="#FAF9F6" stroke="#E4E2DC"/>
+              <text x="30" y="60" font-size="13" font-weight="600" fill="#121211">Payment request</text>
+              <text x="30" y="75" font-size="11" fill="#6D6A64">amount · recipient · on_call</text>
+
+              <rect x="16" y="94" width="260" height="44" rx="8" fill="#FAF9F6" stroke="#E4E2DC"/>
+              <text x="30" y="114" font-size="13" font-weight="600" fill="#121211">Sender history</text>
+              <text x="30" y="129" font-size="11" fill="#6D6A64">usual amounts · recipients paid before</text>
+
+              <rect x="16" y="148" width="260" height="44" rx="8" fill="#FAF9F6" stroke="#E4E2DC"/>
+              <text x="30" y="168" font-size="13" font-weight="600" fill="#121211">Scam reports</text>
+              <text x="30" y="183" font-size="11" fill="#6D6A64">one report per reporter per number</text>
+
+              <rect x="16" y="202" width="260" height="44" rx="8" fill="#FAF9F6" stroke="#E4E2DC"/>
+              <text x="30" y="222" font-size="13" font-weight="600" fill="#121211">Prompt message (optional)</text>
+              <text x="30" y="237" font-size="11" fill="#6D6A64">SMS or chat · বাংলা · English · Banglish</text>
+
+              <rect x="16" y="256" width="260" height="44" rx="8" fill="#FAF9F6" stroke="#E4E2DC"/>
+              <text x="30" y="276" font-size="13" font-weight="600" fill="#121211">Transaction network</text>
+              <text x="30" y="291" font-size="11" fill="#6D6A64">who paid whom &amp; how fast it moved on</text>
+            </g>
+
+            <!-- Detectors -->
+            <g font-family="Plus Jakarta Sans, sans-serif">
+              <rect x="330" y="202" width="228" height="44" rx="8" fill="#FFFFFF" stroke="#121211"/>
+              <text x="344" y="222" font-size="13" font-weight="600" fill="#121211">Scam-message detector</text>
+              <text x="344" y="237" font-size="11" fill="#4D4B47">char n-grams + 8 named signals</text>
+
+              <rect x="330" y="256" width="228" height="44" rx="8" fill="#FFFFFF" stroke="#121211"/>
+              <text x="344" y="276" font-size="13" font-weight="600" fill="#121211">Mule-ring detection</text>
+              <text x="344" y="291" font-size="11" fill="#4D4B47">fan-in · pass-through · speed → rings</text>
+            </g>
+
+            <!-- Engine -->
+            <rect x="615" y="88" width="190" height="164" rx="12" fill="#FFFFFF" stroke="#121211" stroke-width="1.5"/>
+            <text x="710" y="122" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="15.5" font-weight="700" fill="#121211">Risk engine</text>
+            <text x="710" y="140" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6D6A64">NOISY-OR</text>
+            <line x1="636" y1="154" x2="784" y2="154" stroke="#E4E2DC"/>
+            <text x="710" y="178" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#121211">1 − ∏(1 − wᵢ)</text>
+            <line x1="636" y1="194" x2="784" y2="194" stroke="#E4E2DC"/>
+            <text x="710" y="216" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" fill="#4D4B47">Independent weights</text>
+            <text x="710" y="234" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" fill="#4D4B47">Sorted reasons (bn + en)</text>
+
+            <!-- Decisions -->
+            <g font-family="Plus Jakarta Sans, sans-serif">
+              <rect x="860" y="70" width="164" height="50" rx="10" fill="#EAF6EF" stroke="#1B5E3A"/>
+              <text x="876" y="92" font-size="13" font-weight="700" fill="#1B5E3A">○ ALLOW</text>
+              <text x="876" y="109" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1B5E3A">risk &lt; 0.35</text>
+
+              <rect x="860" y="145" width="164" height="50" rx="10" fill="#FCF3E1" stroke="#914F07"/>
+              <text x="876" y="167" font-size="13" font-weight="700" fill="#914F07">◐ WARN</text>
+              <text x="876" y="184" font-family="IBM Plex Mono, monospace" font-size="11" fill="#914F07">0.35 – 0.70</text>
+
+              <rect x="860" y="220" width="164" height="50" rx="10" fill="#FCECEB" stroke="#AE2318"/>
+              <text x="876" y="242" font-size="13" font-weight="700" fill="#AE2318">● HOLD</text>
+              <text x="876" y="259" font-family="IBM Plex Mono, monospace" font-size="11" fill="#AE2318">≥ 0.70 · 60 min</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="parts-stack">
+          <!-- Part 1 -->
+          <div class="part-block">
+            <div class="part-meta">
+              <a class="part-file-link" href="https://github.com/hasanhimel/sentra/blob/main/sentra/risk.py" target="_blank" rel="noopener noreferrer">
+                sentra/risk.py ↗
+              </a>
+              <h3>1. Payment risk engine</h3>
+              <p>
+                Each warning sign adds risk independently using a noisy-OR so the final score always decomposes cleanly into the reasons behind it.
+              </p>
+              <div class="formula-box">
+                <span>risk = 1 − (1 − w₁)(1 − w₂) … (1 − wₙ)</span>
+              </div>
+              <p style="font-size: var(--text-sm);">
+                Being on a phone call does not block a payment by itself (0.20 to a known number). It weighs strongly (0.45) when combined with a never-before-paid recipient — the classic social-engineering setup.
+              </p>
+            </div>
+
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="risk-factors-caption">
+              <table class="data-table">
+                <caption id="risk-factors-caption">Payment risk reason codes &amp; weights (sentra/risk.py)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Reason code</th>
+                    <th scope="col">Fires when</th>
+                    <th scope="col">Weight</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>NEW_RECIPIENT</code></th>
+                    <td data-label="Fires when">The sender has never paid this number</td>
+                    <td data-label="Weight" class="mono">0.15</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ON_CALL</code></th>
+                    <td data-label="Fires when">The sender is on a phone call right now</td>
+                    <td data-label="Weight" class="mono">0.45 new · 0.20 known</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>UNUSUAL_AMOUNT</code></th>
+                    <td data-label="Fires when">Amount far above sender's normal log-scale range (needs 3+ past payments)</td>
+                    <td data-label="Weight" class="mono">up to 0.35</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>REPORTED</code></th>
+                    <td data-label="Fires when">Other people reported this number (one report per reporter counts)</td>
+                    <td data-label="Weight" class="mono">0.30 + 0.12/report (max 0.90)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>NEW_ACCOUNT</code></th>
+                    <td data-label="Fires when">The receiving account is less than 30 days old</td>
+                    <td data-label="Weight" class="mono">0.20</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>MULE_PATTERN</code></th>
+                    <td data-label="Fires when">Receiving account mule score ≥ 0.40</td>
+                    <td data-label="Weight" class="mono">0.6 × mule score</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>SCAM_MESSAGE</code></th>
+                    <td data-label="Fires when">Optional SMS or chat message scores ≥ 0.50</td>
+                    <td data-label="Weight" class="mono">0.6 × scam prob</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Part 2 -->
+          <div class="part-block">
+            <div class="part-meta">
+              <a class="part-file-link" href="https://github.com/hasanhimel/sentra/blob/main/sentra/messages.py" target="_blank" rel="noopener noreferrer">
+                sentra/messages.py ↗
+              </a>
+              <h3>2. Bangla scam-message detector</h3>
+              <p>
+                Reads the SMS or chat that prompted a payment in <strong>Bangla, English, or Banglish</strong> (Bangla written in Latin script).
+              </p>
+              <p style="font-size: var(--text-sm);">
+                A character n-gram model (<code>char_wb</code> 2–5 grams TF-IDF + balanced LogisticRegression) handles unstandardized Banglish spellings (<em>vul / bhul / vhul</em>) without needing a Bangla tokenizer. It blends <strong>60% model + 40% signals</strong>, keeping <code>max(combined, signal_prob × 0.9)</code> so explicit signals are never averaged away.
+              </p>
+              <p style="font-size: var(--text-sm);">
+                Genuine provider warnings such as <span class="bn">“আপনার OTP কাউকে দেবেন না”</span> (“do not share your OTP”) are recognized by <code>_SAFE_SECRET_CONTEXT</code> and are <strong>not</strong> flagged.
+              </p>
+            </div>
+
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="signals-caption">
+              <table class="data-table">
+                <caption id="signals-caption">Eight named scam signals (sentra/messages.py)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Signal</th>
+                    <th scope="col">Weight</th>
+                    <th scope="col">Example it catches</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>SENT_BY_MISTAKE</code></th>
+                    <td data-label="Weight" class="mono">0.55</td>
+                    <td data-label="Example"><span class="bn">ভুল করে টাকা চলে গেছে</span> · <em>bhul kore taka chole gese</em></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ASKS_RETURN</code></th>
+                    <td data-label="Weight" class="mono">0.35</td>
+                    <td data-label="Example"><span class="bn">ফেরত দিন</span> · <em>send it back</em></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ASKS_SECRET</code></th>
+                    <td data-label="Weight" class="mono">0.75</td>
+                    <td data-label="Example">Asks for a PIN, OTP, or verification code</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>ACCOUNT_THREAT</code></th>
+                    <td data-label="Weight" class="mono">0.45</td>
+                    <td data-label="Example"><span class="bn">একাউন্ট বন্ধ হয়ে যাবে</span> · <em>your account will be blocked</em></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>PRIZE_FEE</code></th>
+                    <td data-label="Weight" class="mono">0.55</td>
+                    <td data-label="Example"><span class="bn">লটারি জিতেছেন</span>, pay a processing or registration fee</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>GUARANTEED_PROFIT</code></th>
+                    <td data-label="Weight" class="mono">0.50</td>
+                    <td data-label="Example"><span class="bn">ঘরে বসে</span>, <em>earn Tk 2,000 daily</em>, profit guaranteed</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>URGENCY_SECRECY</code></th>
+                    <td data-label="Weight" class="mono">0.35</td>
+                    <td data-label="Example"><span class="bn">তাড়াতাড়ি</span>, emergency, <em>kauke bolo na</em></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>IMPERSONATION</code></th>
+                    <td data-label="Weight" class="mono">0.40</td>
+                    <td data-label="Example"><span class="bn">এজেন্ট বলছি</span> · <em>customer care theke bolchi</em></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Part 3 -->
+          <div class="part-block">
+            <div class="part-meta">
+              <a class="part-file-link" href="https://github.com/hasanhimel/sentra/blob/main/sentra/graph.py" target="_blank" rel="noopener noreferrer">
+                sentra/graph.py ↗
+              </a>
+              <h3>3. Mule-ring detection</h3>
+              <p>
+                Scam money has a recognizable shape: mule accounts collect person-to-person transfers from many strangers and forward almost all of it within minutes.
+              </p>
+              <div class="formula-box">
+                <span>mule score = 0.45 × fan-in + 0.30 × pass-through + 0.25 × speed</span>
+              </div>
+              <p style="font-size: var(--text-sm);">
+                Accounts scoring <strong>0.60 or higher</strong> are flagged. Flagged accounts linked by transfers — plus collectors receiving at least 80% of their funds from flagged accounts — are grouped into weakly connected <strong>rings</strong> via NetworkX so a fraud team can block a whole ring at once.
+              </p>
+            </div>
+
+            <div class="surface-card" style="padding: 1.5rem;">
+              <h4 style="font-size: 1rem; margin-block-end: 0.9rem;">How Sentra avoids flagging legitimate high-volume accounts</h4>
+              <div class="table-wrapper" tabindex="0" role="region" aria-label="Mule scoring guardrails">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Behaviour</th>
+                      <th scope="col">Definition in <code>score_accounts()</code></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Fan-in</th>
+                      <td data-label="Definition"><code>min(unique_senders / 12, 1.0)</code> — fewer than 6 unique senders halves the score (normal family life).</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Pass-through</th>
+                      <td data-label="Definition"><code>min(total_out / total_in, 1.0)</code> — below 0.50 halves the score so a busy shop that keeps its balance is not flagged.</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Speed</th>
+                      <td data-label="Definition">Median minutes from receipt to next outgoing transfer (within 24 h); faster cash-out raises speed toward 1.0.</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Ring collectors</th>
+                      <td data-label="Definition">Accounts receiving ≥ 80% of incoming P2P value from flagged accounts are automatically included in the ring.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Section 04 — Local Test Results & Data Transparency
+         =================================================================== -->
+    <section id="results" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker"><span class="section-kicker-num">04</span> Results on synthetic data</p>
+          <h2>Local test numbers — and why they are not production accuracy.</h2>
+          <p class="section-lead">
+            Real wallet transactions and customer SMS logs are private. Sentra's included benchmarks run locally on synthetic seed messages and simulated networks to confirm the end-to-end pipeline works.
+          </p>
+        </div>
+
+        <div class="truth-banner" role="note">
+          <span class="truth-tag">Important</span>
+          <p>
+            <strong>Synthetic data &amp; local benchmarks only:</strong> Both datasets in the Sentra repository are synthetic, written from publicly reported scam scripts. These results are from local tests and are <strong>not</strong> production accuracy. No mobile-money company currently uses Sentra.
+          </p>
+        </div>
+
+        <div class="metrics-grid">
+          <article class="surface-card metric-card">
+            <span class="metric-kicker">Payment risk check</span>
+            <div class="metric-figure">~2.3 ms</div>
+            <p class="metric-detail">
+              Median latency (~2.6 ms p95) per <code>/v1/payments/check</code> request.
+            </p>
+            <p class="metric-source">Local test · single Python process</p>
+          </article>
+
+          <article class="surface-card metric-card">
+            <span class="metric-kicker">Scam-message detector</span>
+            <div class="metric-figure">F1 0.95</div>
+            <p class="metric-detail">
+              Precision 1.00, recall 0.91 (exact report: F1 0.952, recall 0.909, model-only F1 0.76) on 528 messages with whole templates held out.
+            </p>
+            <p class="metric-source">Synthetic seed data · 5-fold GroupKFold by template</p>
+          </article>
+
+          <article class="surface-card metric-card">
+            <span class="metric-kicker">Mule-ring detection</span>
+            <div class="metric-figure">6 / 6 rings</div>
+            <p class="metric-detail">
+              All 6 planted rings recovered across 3 random seeds; account-level precision 0.88–1.00, recall 1.00.
+            </p>
+            <p class="metric-source">Simulated networks · ~10,000 transactions each</p>
+          </article>
+        </div>
+
+        <div class="surface-card datasets-panel">
+          <div>
+            <h3>Retrain on real labelled data with one command</h3>
+            <p class="mt-1" style="font-size: var(--text-sm);">
+              Place a CSV with <code>text,label</code> columns (<code>1</code> = scam) at <code>data/real.csv</code> and run Sentra's training script. Public labelled Bangla datasets referenced in the Sentra README (check each dataset's licence first):
+            </p>
+            <ul class="dataset-links">
+              <li>
+                <a href="https://data.mendeley.com/datasets/jfkfbw3gzh" target="_blank" rel="noopener noreferrer">
+                  Bangalabarta: Bangla spam/smishing SMS dataset (Mendeley Data) ↗
+                </a>
+              </li>
+              <li>
+                <a href="https://data.mendeley.com/datasets/znsk27yk3h/2" target="_blank" rel="noopener noreferrer">
+                  Financial scams detection dataset — Bangla + English (Mendeley Data) ↗
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="code-block">
+            <div class="code-bar">
+              <span class="code-label">Train on your own CSV</span>
+              <button type="button" class="copy-btn" data-copy-target="code-retrain">Copy</button>
+            </div>
+            <pre><code id="code-retrain"><span class="tok-cmd">python</span> scripts/train_message_model.py --csv data/real.csv</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Section 05 — Who It Serves & Privacy / Current Limits
+         =================================================================== -->
+    <section id="who-it-serves" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker"><span class="section-kicker-num">05</span> Intended use &amp; limits</p>
+          <h2>Designed for teams building or studying safer mobile payments.</h2>
+          <p class="section-lead">
+            Sentra is an open-source project built for Bangladesh (Bangla, Banglish, ৳); the same phone-call plus mule-ring pattern appears across South Asia and Africa, and only the message signals are language-specific. No mobile-money company uses Sentra today.
+          </p>
+        </div>
+
+        <div class="serves-grid">
+          <article class="surface-card serve-card">
+            <h3>MFS &amp; wallet apps</h3>
+            <p>Call <code>/v1/payments/check</code> before the confirm screen and display the pause or 60-minute hold screen with returned reasons.</p>
+          </article>
+          <article class="surface-card serve-card">
+            <h3>Banks &amp; payment apps</h3>
+            <p>Apply the same pre-payment risk check on outbound transfers heading to mobile-wallet numbers.</p>
+          </article>
+          <article class="surface-card serve-card">
+            <h3>Fraud &amp; risk teams</h3>
+            <p>Run mule detection over transaction graphs to obtain ranked accounts and whole rings to block together.</p>
+          </article>
+          <article class="surface-card serve-card">
+            <h3>Customer care</h3>
+            <p>One-tap scam reports via <code>/v1/reports</code> feed straight into the next customer's pre-payment check.</p>
+          </article>
+          <article class="surface-card serve-card">
+            <h3>Telecom &amp; SMS teams</h3>
+            <p>Score inbound SMS with <code>/v1/messages/check</code> to identify Bangla and Banglish scam campaigns.</p>
+          </article>
+          <article class="surface-card serve-card">
+            <h3>Researchers &amp; students</h3>
+            <p>A working, tested baseline for Bangla scam-message detection and graph mule scoring that retrains with one command.</p>
+          </article>
+        </div>
+
+        <div class="surface-card privacy-grid">
+          <div class="privacy-col">
+            <h3>Minimal data</h3>
+            <p>Requires only phone numbers (or account IDs), amounts, and timestamps. Message text is optional and used only if the customer chooses to share it.</p>
+          </div>
+          <div class="privacy-col">
+            <h3>Nothing leaves the server</h3>
+            <p>No third-party API calls and no external model endpoints. Everything runs inside a provider's own network or container host.</p>
+          </div>
+          <div class="privacy-col">
+            <h3>Current prototype limits</h3>
+            <p>Sender history and scam reports currently live in memory (thread-safe dict), and the API has no authentication yet. Put it behind a gateway (mTLS or API keys) and move state to a database before production.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Section 06 — API Reference & Client Examples
+         =================================================================== -->
+    <section id="api" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker"><span class="section-kicker-num">06</span> HTTP API &amp; clients</p>
+          <h2>Six endpoints, Pydantic validation, and any HTTPS client.</h2>
+          <p class="section-lead">
+            Sentra runs on Linux, macOS, Windows (Python 3.10+), or Docker, serving automatic Swagger UI at <code>/docs</code> and ReDoc at <code>/redoc</code>. Invalid inputs return HTTP <code>422</code> with the failing field.
+          </p>
+        </div>
+
+        <div class="api-layout">
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="api-table-caption">
+            <table class="data-table">
+              <caption id="api-table-caption">FastAPI endpoints (sentra/api.py)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Endpoint</th>
+                  <th scope="col">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>GET /health</code></th>
+                  <td data-label="Purpose">Liveness check and whether the message model is loaded</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>POST /v1/payments/check</code></th>
+                  <td data-label="Purpose">Decide <code>allow</code> / <code>warn</code> / <code>hold</code> before payment confirmation</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>POST /v1/payments/completed</code></th>
+                  <td data-label="Purpose">Record a finished payment to build the sender's normal pattern</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>POST /v1/messages/check</code></th>
+                  <td data-label="Purpose">Score an SMS or chat message and return matched Bangla/English signals</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>POST /v1/reports</code></th>
+                  <td data-label="Purpose">Report a scam number (deduplicated: one report per reporter per number)</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>POST /v1/demo/mule-scan</code></th>
+                  <td data-label="Purpose">Run mule detection on a simulated network and load the scores into the engine</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="surface-card code-tabs-card" data-tabs>
+            <div class="tablist-bar" role="tablist" aria-label="API and client integration examples">
+              <button type="button" role="tab" id="tab-curl-pay" aria-selected="true" tabindex="0">cURL · Payment check</button>
+              <button type="button" role="tab" id="tab-curl-msg" aria-selected="false" tabindex="-1">cURL · Message check</button>
+              <button type="button" role="tab" id="tab-swift" aria-selected="false" tabindex="-1">iOS · Swift</button>
+              <button type="button" role="tab" id="tab-kotlin" aria-selected="false" tabindex="-1">Android · Kotlin</button>
+            </div>
+
+            <!-- cURL Payment Check -->
+            <div role="tabpanel" aria-labelledby="tab-curl-pay" tabindex="0">
+              <div class="tabpanel-inner code-pair">
+                <div class="code-block">
+                  <div class="code-bar">
+                    <span class="code-label">Request (load simulated network, then check payment)</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-curl-pay-req">Copy</button>
+                  </div>
+                  <pre><code id="code-curl-pay-req">curl -s -X POST localhost:8000/v1/demo/mule-scan &gt; /dev/null
+
+curl -s localhost:8000/v1/payments/check \
+  -H 'content-type: application/json' \
+  -d '{
+    "sender": "me",
+    "recipient": "X013",
+    "amount": 15000,
+    "on_call": true,
+    "prompt_message": "ভাই ভুল করে আপনার নাম্বারে টাকা চলে গেছে, ফেরত দিন"
+  }'</code></pre>
+                </div>
+
+                <div class="code-block">
+                  <div class="code-bar">
+                    <span class="code-label">Real API response (from Sentra README)</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-curl-pay-res">Copy</button>
+                  </div>
+                  <pre><code id="code-curl-pay-res">{
+  "action": "hold",
+  "risk": 0.905,
+  "cooling_off_minutes": 60,
+  "reasons": [
+    {
+      "code": "MULE_PATTERN",
+      "weight": 0.581,
+      "en": "This account receives money from many strangers and moves it out fast",
+      "bn": "এই একাউন্ট অনেক অপরিচিত মানুষের কাছ থেকে টাকা নিয়ে দ্রুত সরিয়ে ফেলে"
+    },
+    {
+      "code": "SCAM_MESSAGE",
+      "weight": 0.517,
+      "en": "The message asking for this payment looks like a scam: claims money was sent to you by mistake",
+      "bn": "যে মেসেজের কারণে টাকা পাঠাচ্ছেন সেটি প্রতারণার মতো: ভুল করে টাকা পাঠানোর দাবি করছে"
+    },
+    {
+      "code": "ON_CALL",
+      "weight": 0.45,
+      "en": "You are on a phone call right now",
+      "bn": "আপনি এখন ফোন কলে আছেন"
+    },
+    {
+      "code": "NEW_RECIPIENT",
+      "weight": 0.15,
+      "en": "You have never sent money to this number",
+      "bn": "এই নম্বরে আগে কখনো টাকা পাঠাননি"
+    }
+  ]
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- cURL Message Check -->
+            <div role="tabpanel" aria-labelledby="tab-curl-msg" hidden="until-found">
+              <div class="tabpanel-inner code-pair">
+                <div class="code-block">
+                  <div class="code-bar">
+                    <span class="code-label">Request (standalone Banglish message)</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-curl-msg-req">Copy</button>
+                  </div>
+                  <pre><code id="code-curl-msg-req">curl -s localhost:8000/v1/messages/check \
+  -H 'content-type: application/json' \
+  -d '{"text": "Apnar account block hoye jabe. Ekhoni OTP code ta bolen"}'</code></pre>
+                </div>
+
+                <div class="code-block">
+                  <div class="code-bar">
+                    <span class="code-label">Real API response (from Sentra README)</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-curl-msg-res">Copy</button>
+                  </div>
+                  <pre><code id="code-curl-msg-res">{
+  "scam_probability": 0.8675,
+  "is_scam": true,
+  "signals": [
+    {
+      "code": "ASKS_SECRET",
+      "reason_en": "Asks for your PIN or one-time code",
+      "reason_bn": "আপনার পিন বা OTP কোড চাইছে"
+    },
+    {
+      "code": "ACCOUNT_THREAT",
+      "reason_en": "Threatens to block or close your account",
+      "reason_bn": "একাউন্ট বন্ধ বা ব্লক করার ভয় দেখাচ্ছে"
+    }
+  ]
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Swift Client -->
+            <div role="tabpanel" aria-labelledby="tab-swift" hidden="until-found">
+              <div class="tabpanel-inner">
+                <div class="code-block">
+                  <div class="code-bar">
+                    <span class="code-label">iOS (Swift) — URLSession client from Sentra README</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-swift">Copy</button>
+                  </div>
+                  <pre><code id="code-swift">struct PaymentCheck: Encodable { let sender: String; let recipient: String; let amount: Double; let onCall: Bool }
+struct Reason: Decodable { let code: String; let en: String; let bn: String }
+struct Decision: Decodable { let action: String; let risk: Double; let reasons: [Reason] }
+
+func checkPayment(_ check: PaymentCheck) async throws -> Decision {
+    var request = URLRequest(url: URL(string: "https://your-sentra-host/v1/payments/check")!)
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    let encoder = JSONEncoder()
+    encoder.keyEncodingStrategy = .convertToSnakeCase   // onCall -> on_call
+    request.httpBody = try encoder.encode(check)
+    let (data, _) = try await URLSession.shared.data(for: request)
+    return try JSONDecoder().decode(Decision.self, from: data)
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kotlin Client -->
+            <div role="tabpanel" aria-labelledby="tab-kotlin" hidden="until-found">
+              <div class="tabpanel-inner">
+                <div class="code-block">
+                  <div class="code-bar">
+                    <span class="code-label">Android (Kotlin, OkHttp) — client from Sentra README</span>
+                    <button type="button" class="copy-btn" data-copy-target="code-kotlin">Copy</button>
+                  </div>
+                  <pre><code id="code-kotlin">import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+
+private val client = OkHttpClient()
+
+// Call from a background thread or coroutine (Dispatchers.IO).
+fun checkPayment(sender: String, recipient: String, amount: Double, onCall: Boolean): JSONObject {
+    val body = JSONObject()
+        .put("sender", sender).put("recipient", recipient)
+        .put("amount", amount).put("on_call", onCall)
+        .toString().toRequestBody("application/json".toMediaType())
+    val request = Request.Builder().url("https://your-sentra-host/v1/payments/check").post(body).build()
+    client.newCall(request).execute().use { response -> return JSONObject(response.body!!.string()) }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         Section 07 — Quick Start & Roadmap
+         =================================================================== -->
+    <section id="quick-start" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker"><span class="section-kicker-num">07</span> Quick start &amp; roadmap</p>
+          <h2>Run the full API locally in under two minutes.</h2>
+          <p class="section-lead">
+            Clone Sentra, train the synthetic seed message model, run the simulated mule report and 9 pytest checks, or start the pre-configured non-root Docker container.
+          </p>
+        </div>
+
+        <div class="quickstart-grid">
+          <div class="code-block">
+            <div class="code-bar">
+              <span class="code-label">Local setup with uv (Python 3.11 / 3.10+)</span>
+              <button type="button" class="copy-btn" data-copy-target="code-uv">Copy</button>
+            </div>
+            <pre><code id="code-uv">git clone https://github.com/hasanhimel/sentra.git &amp;&amp; cd sentra
+uv venv --python 3.11 &amp;&amp; source .venv/bin/activate
+uv pip install -e ".[dev]"
+python scripts/train_message_model.py    # trains and evaluates the message model
+python scripts/mule_report.py            # mule detection on a simulated network
+pytest -q                                # 9 tests
+uvicorn sentra.api:app --reload          # docs at http://127.0.0.1:8000/docs</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-bar">
+              <span class="code-label">Docker (trains model at build time, non-root user)</span>
+              <button type="button" class="copy-btn" data-copy-target="code-docker">Copy</button>
+            </div>
+            <pre><code id="code-docker">docker build -t sentra .
+docker run --rm -p 8000:8000 sentra
+
+# Includes HEALTHCHECK on http://127.0.0.1:8000/health
+# Runs as non-root uid 10001 (sentra)</code></pre>
+          </div>
+        </div>
+
+        <div class="roadmap-grid">
+          <article class="surface-card roadmap-card">
+            <h3>Built in v0.1.0</h3>
+            <ul class="roadmap-list">
+              <li>
+                <span class="roadmap-check done" aria-hidden="true">✓</span>
+                <span>Payment risk engine with noisy-OR weights and reasons in Bangla and English</span>
+              </li>
+              <li>
+                <span class="roadmap-check done" aria-hidden="true">✓</span>
+                <span>Bangla, English, and Banglish scam-message detector (char n-grams + 8 named signals)</span>
+              </li>
+              <li>
+                <span class="roadmap-check done" aria-hidden="true">✓</span>
+                <span>Mule-account scoring and NetworkX ring detection on simulated networks</span>
+              </li>
+              <li>
+                <span class="roadmap-check done" aria-hidden="true">✓</span>
+                <span>FastAPI HTTP service, 9 pytest tests, GitHub Actions CI, and Docker image</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="surface-card roadmap-card">
+            <h3>Planned next</h3>
+            <ul class="roadmap-list">
+              <li>
+                <span class="roadmap-check next" aria-hidden="true">○</span>
+                <span>Train on real labelled Bangla scam messages and add a BanglaBERT model (<code>pip install -e ".[transformer]"</code>)</span>
+              </li>
+              <li>
+                <span class="roadmap-check next" aria-hidden="true">○</span>
+                <span>iOS demo app (SwiftUI) showing the pause screen in a generic wallet send flow</span>
+              </li>
+              <li>
+                <span class="roadmap-check next" aria-hidden="true">○</span>
+                <span>Fraud-team dashboard with a mule-ring network map</span>
+              </li>
+              <li>
+                <span class="roadmap-check next" aria-hidden="true">○</span>
+                <span>Store history and reports in PostgreSQL and add API authentication</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       Footer
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <a class="site-brand" href="#top">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="#121211"/>
+            <path d="M16 5.5L24.5 8.5V15.5C24.5 21 20.8 24.6 16 26.5C11.2 24.6 7.5 21 7.5 15.5V8.5L16 5.5Z" stroke="#FAF9F6" stroke-width="1.75" stroke-linejoin="round"/>
+            <rect x="13" y="12" width="2.2" height="8" rx="1" fill="#FAF9F6"/>
+            <rect x="16.8" y="12" width="2.2" height="8" rx="1" fill="#FAF9F6"/>
+          </svg>
+          <span>Sentra</span>
+        </a>
+        <p style="font-size: var(--text-sm);">
+          Open-source project by Himel Hasan · Released under the MIT License (© 2026 Himel Hasan).
+        </p>
+        <p class="footer-disclaimer">
+          All interactive checks on this page are browser simulations. Benchmark metrics come from local tests on synthetic seed data and simulated networks, not production deployments.
+        </p>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="https://github.com/hasanhimel/sentra" target="_blank" rel="noopener noreferrer">Sentra repo ↗</a></li>
+        <li><a href="https://github.com/hasanhimel/sentra/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License ↗</a></li>
+        <li><a href="https://github.com/hasanhimel/sentra/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer">CI tests ↗</a></li>
+        <li><a href="https://github.com/hasanhimel/sentra/issues" target="_blank" rel="noopener noreferrer">Issues ↗</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
