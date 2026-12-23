@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+  <title>API &amp; Quick Start — Sentra</title>
+  <meta name="description" content="Sentra FastAPI endpoints, uv and Docker quick start, and cURL, Swift, and Kotlin client snippets.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="page">
+    <header class="top">
+      <a class="wordmark" href="./" translate="no">Sentra</a>
+      <a class="source" href="https://github.com/hasanhimel/sentra" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </header>
+
+    <main id="main" class="prose">
+      <h1>API &amp; Quick Start</h1>
+      <p class="lead">
+        Runs on Python 3.10+ or Docker with interactive Swagger UI at <code translate="no">/docs</code>. Give <code translate="no">/v1/payments/check</code> a short timeout (for example 300&nbsp;ms) and fail open so a fraud check never blocks a real payment.
+      </p>
+
+      <h2>Quick start</h2>
+      <div class="code-box">
+        <div class="code-head">
+          <span>Local with uv (trains synthetic seed model, runs 9 tests)</span>
+          <button type="button" class="copy-link" data-copy-target="code-uv">Copy</button>
+        </div>
+        <pre><code id="code-uv" translate="no">git clone https://github.com/hasanhimel/sentra.git &amp;&amp; cd sentra
+uv venv --python 3.11 &amp;&amp; source .venv/bin/activate
+uv pip install -e ".[dev]"
+python scripts/train_message_model.py
+python scripts/mule_report.py
+pytest -q
+uvicorn sentra.api:app --reload</code></pre>
+      </div>
+
+      <div class="code-box">
+        <div class="code-head">
+          <span>Docker (trains model at build time, non-root user)</span>
+          <button type="button" class="copy-link" data-copy-target="code-docker">Copy</button>
+        </div>
+        <pre><code id="code-docker" translate="no">docker build -t sentra .
+docker run --rm -p 8000:8000 sentra</code></pre>
+      </div>
+
+      <h2>Endpoints</h2>
+      <div class="table-wrap">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th scope="col">Endpoint</th>
+              <th scope="col">Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code translate="no">GET /health</code></th><td>Liveness and whether the message model is loaded</td></tr>
+            <tr><th scope="row"><code translate="no">POST /v1/payments/check</code></th><td>Decide allow, warn, or hold before confirmation</td></tr>
+            <tr><th scope="row"><code translate="no">POST /v1/payments/completed</code></th><td>Record a finished payment to learn normal amounts</td></tr>
+            <tr><th scope="row"><code translate="no">POST /v1/messages/check</code></th><td>Score an SMS or chat message</td></tr>
+            <tr><th scope="row"><code translate="no">POST /v1/reports</code></th><td>Report a scam number (one per reporter per number)</td></tr>
+            <tr><th scope="row"><code translate="no">POST /v1/demo/mule-scan</code></th><td>Run mule detection on a simulated network and load scores</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Examples</h2>
+      <div data-tabs="lang">
+        <div class="sim-tabs" role="tablist" aria-label="Client examples">
+          <button type="button" role="tab" id="tab-curl" data-tab-key="curl" aria-selected="true" tabindex="0">cURL</button>
+          <button type="button" role="tab" id="tab-swift" data-tab-key="swift" aria-selected="false" tabindex="-1">Swift</button>
+          <button type="button" role="tab" id="tab-kotlin" data-tab-key="kotlin" aria-selected="false" tabindex="-1">Kotlin</button>
+        </div>
+
+        <div class="sim-panel" role="tabpanel" aria-labelledby="tab-curl" tabindex="0">
+          <div class="code-box">
+            <div class="code-head">
+              <span>Load simulated mule scores, then check payment</span>
+              <button type="button" class="copy-link" data-copy-target="code-curl">Copy</button>
+            </div>
+            <pre><code id="code-curl" translate="no">curl -s -X POST localhost:8000/v1/demo/mule-scan &gt; /dev/null
+
+curl -s localhost:8000/v1/payments/check -H 'content-type: application/json' -d '{
+  "sender": "me", "recipient": "X013", "amount": 15000, "on_call": true,
+  "prompt_message": "ভাই ভুল করে আপনার নাম্বারে টাকা চলে গেছে, ফেরত দিন"
+}'</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-head">
+              <span>API response (from README)</span>
+              <button type="button" class="copy-link" data-copy-target="code-json">Copy</button>
+            </div>
+            <pre><code id="code-json" translate="no">{
+  "action": "hold",
+  "risk": 0.905,
+  "cooling_off_minutes": 60,
+  "reasons": [
+    { "code": "MULE_PATTERN",  "weight": 0.581, "en": "This account receives money from many strangers and moves it out fast", "bn": "এই একাউন্ট অনেক অপরিচিত মানুষের কাছ থেকে টাকা নিয়ে দ্রুত সরিয়ে ফেলে" },
+    { "code": "SCAM_MESSAGE",  "weight": 0.517, "en": "The message asking for this payment looks like a scam: claims money was sent to you by mistake", "bn": "যে মেসেজের কারণে টাকা পাঠাচ্ছেন সেটি প্রতারণার মতো: ভুল করে টাকা পাঠানোর দাবি করছে" },
+    { "code": "ON_CALL",       "weight": 0.45,  "en": "You are on a phone call right now", "bn": "আপনি এখন ফোন কলে আছেন" },
+    { "code": "NEW_RECIPIENT", "weight": 0.15,  "en": "You have never sent money to this number", "bn": "এই নম্বরে আগে কখনো টাকা পাঠাননি" }
+  ]
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="sim-panel" role="tabpanel" aria-labelledby="tab-swift" hidden>
+          <div class="code-box">
+            <div class="code-head">
+              <span>iOS (Swift) client from README</span>
+              <button type="button" class="copy-link" data-copy-target="code-swift">Copy</button>
+            </div>
+            <pre><code id="code-swift" translate="no">struct PaymentCheck: Encodable { let sender: String; let recipient: String; let amount: Double; let onCall: Bool }
+struct Reason: Decodable { let code: String; let en: String; let bn: String }
+struct Decision: Decodable { let action: String; let risk: Double; let reasons: [Reason] }
+
+func checkPayment(_ check: PaymentCheck) async throws -> Decision {
+    var request = URLRequest(url: URL(string: "https://your-sentra-host/v1/payments/check")!)
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    let encoder = JSONEncoder()
+    encoder.keyEncodingStrategy = .convertToSnakeCase
+    request.httpBody = try encoder.encode(check)
+    let (data, _) = try await URLSession.shared.data(for: request)
+    return try JSONDecoder().decode(Decision.self, from: data)
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="sim-panel" role="tabpanel" aria-labelledby="tab-kotlin" hidden>
+          <div class="code-box">
+            <div class="code-head">
+              <span>Android (Kotlin, OkHttp) client from README</span>
+              <button type="button" class="copy-link" data-copy-target="code-kotlin">Copy</button>
+            </div>
+            <pre><code id="code-kotlin" translate="no">import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+
+private val client = OkHttpClient()
+
+fun checkPayment(sender: String, recipient: String, amount: Double, onCall: Boolean): JSONObject {
+    val body = JSONObject()
+        .put("sender", sender).put("recipient", recipient)
+        .put("amount", amount).put("on_call", onCall)
+        .toString().toRequestBody("application/json".toMediaType())
+    val request = Request.Builder().url("https://your-sentra-host/v1/payments/check").post(body).build()
+    client.newCall(request).execute().use { response -&gt; return JSONObject(response.body!!.string()) }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bottom">
+      <span>© 2026 <span translate="no">Sentra</span></span>
+      <a href="how-it-works.html">How it works</a>
+      <a href="simulation.html">Simulation</a>
+      <a href="api.html" aria-current="page">API</a>
+    </footer>
+  </div>
+</body>
+</html>

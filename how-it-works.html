@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+  <title>How it works — Sentra</title>
+  <meta name="description" content="How Sentra checks mobile-money payments before confirmation: noisy-OR payment risk, Bangla and Banglish scam-message detection, mule-ring scoring, and local synthetic results.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="page">
+    <header class="top">
+      <a class="wordmark" href="./" translate="no">Sentra</a>
+      <a class="source" href="https://github.com/hasanhimel/sentra" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </header>
+
+    <main id="main" class="prose">
+      <h1>How it works</h1>
+      <p class="lead">
+        Most mobile-money fraud in Bangladesh is a phone call, not hacking. <span translate="no">Sentra</span> acts in the seconds before a customer taps Confirm.
+      </p>
+
+      <blockquote>
+        <p class="bn">“ভাই, ভুল করে আপনার নাম্বারে টাকা চলে গেছে। ফেরত দিন।”</p>
+        <p class="quote-en">“Bhai, I sent money to your number by mistake. Please send it back.”</p>
+      </blockquote>
+
+      <p>
+        Once sent, a scammer cashes out at an agent within minutes. <span translate="no">Sentra</span> runs before confirmation and returns one of three decisions, keeping the customer in control.
+      </p>
+
+      <div class="table-wrap">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th scope="col">Decision</th>
+              <th scope="col">Risk score</th>
+              <th scope="col">What the customer sees</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Allow</th>
+              <td class="mono">&lt; 0.35</td>
+              <td>Nothing. The payment proceeds normally.</td>
+            </tr>
+            <tr>
+              <th scope="row">Warn</th>
+              <td class="mono">0.35 – 0.70</td>
+              <td>A pause screen with specific reasons in <span class="bn">বাংলা</span> and English. They can still continue.</td>
+            </tr>
+            <tr>
+              <th scope="row">Hold</th>
+              <td class="mono">≥ 0.70</td>
+              <td>A 60&nbsp;min cooling-off period with a Cancel button. The money stays in their wallet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Three standalone parts</h2>
+
+      <h3>1. Payment risk engine (<code translate="no">sentra/risk.py</code>)</h3>
+      <p>
+        Each warning sign adds risk independently via a noisy-OR — <code translate="no">risk = 1 − ∏(1 − wᵢ)</code> — so every decision breaks down into plain reasons: new recipient (<span class="mono">0.15</span>), active phone call (<span class="mono">0.45</span> to a new number, <span class="mono">0.20</span> otherwise), unusual amount (up to <span class="mono">0.35</span> with 3+ past payments), scam reports (<span class="mono">0.30 + 0.12</span> per unique reporter, cap <span class="mono">0.90</span>), account under 30 days old (<span class="mono">0.20</span>), mule pattern (<span class="mono">0.6 × score</span>), and scam message (<span class="mono">0.6 × prob</span>).
+      </p>
+
+      <h3>2. Bangla scam-message detector (<code translate="no">sentra/messages.py</code>)</h3>
+      <p>
+        Reads Bangla, English, and Banglish messages using a character n-gram classifier (<code translate="no">char_wb</code> 2–5 grams TF-IDF + logistic regression) blended 60/40 with 8 named regex signals. Genuine provider warnings such as <span class="bn">“আপনার OTP কাউকে দেবেন না”</span> are recognized and not flagged.
+      </p>
+
+      <h3>3. Mule-ring detection (<code translate="no">sentra/graph.py</code>)</h3>
+      <p>
+        Scores accounts on fan-in from strangers (<span class="mono">0.45</span>), pass-through ratio (<span class="mono">0.30</span>), and cash-out speed (<span class="mono">0.25</span>). Flagged accounts (score ≥ <span class="mono">0.60</span>) and the collectors they feed are grouped into rings via NetworkX. A busy shop keeps its balance, so it is not flagged.
+      </p>
+
+      <h2>Local results on synthetic data</h2>
+      <div class="note-quiet">
+        <strong>Synthetic test data only.</strong> Real wallet data is private. Both datasets are synthetic, built from publicly reported scam scripts. These figures come from local tests and are <strong>not production accuracy</strong>. No mobile-money company uses <span translate="no">Sentra</span>.
+      </div>
+
+      <div class="table-wrap">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th scope="col">Part</th>
+              <th scope="col">Local result</th>
+              <th scope="col">Dataset</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Payment check</th>
+              <td class="mono">~2.3&nbsp;ms median · ~2.6&nbsp;ms p95</td>
+              <td>Local, single process</td>
+            </tr>
+            <tr>
+              <th scope="row">Scam messages</th>
+              <td class="mono">F1 0.95 (P 1.00, R 0.91)</td>
+              <td>528 synthetic messages, GroupKFold by template</td>
+            </tr>
+            <tr>
+              <th scope="row">Mule rings</th>
+              <td class="mono">6 / 6 rings · P 0.88–1.00 · R 1.00</td>
+              <td>Simulated networks of ~10,000 transactions (3 seeds)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Retrain on real labelled Bangla messages with <code translate="no">python scripts/train_message_model.py --csv data/real.csv</code>. Public datasets linked in the README (check each licence first): <a href="https://data.mendeley.com/datasets/jfkfbw3gzh" target="_blank" rel="noopener noreferrer">Bangalabarta</a> and <a href="https://data.mendeley.com/datasets/znsk27yk3h/2" target="_blank" rel="noopener noreferrer">Financial scams detection dataset</a>.
+      </p>
+
+      <h2>Privacy and current limits</h2>
+      <ul>
+        <li><strong>Minimal data:</strong> phone numbers, amounts, and timestamps. Message text is optional.</li>
+        <li><strong>Self-hosted:</strong> no third-party calls and no external model APIs.</li>
+        <li><strong>Prototype limits:</strong> history and reports currently live in memory, and the API has no authentication yet. Place it behind a gateway (mTLS or API keys) and persistent storage before production.</li>
+      </ul>
+    </main>
+
+    <footer class="bottom">
+      <span>© 2026 <span translate="no">Sentra</span></span>
+      <a href="how-it-works.html" aria-current="page">How it works</a>
+      <a href="simulation.html">Simulation</a>
+      <a href="api.html">API</a>
+    </footer>
+  </div>
+</body>
+</html>

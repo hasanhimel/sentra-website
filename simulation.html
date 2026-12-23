@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+  <title>Simulation — Sentra</title>
+  <meta name="description" content="Client-side browser simulation of Sentra's noisy-OR payment risk engine, Bangla and Banglish scam-message signals, and mule-ring score.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="page">
+    <header class="top">
+      <a class="wordmark" href="./" translate="no">Sentra</a>
+      <a class="source" href="https://github.com/hasanhimel/sentra" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </header>
+
+    <main id="main" class="prose">
+      <h1>Simulation</h1>
+      <p class="lead">
+        Runs <span translate="no">Sentra</span>’s exact noisy-OR risk rules, 8 named message signals, and mule score locally in your browser.
+      </p>
+
+      <div class="note-quiet">
+        <strong>Browser simulation.</strong> Message scoring runs in signal-only mode (<code translate="no">MessageDetector(None)</code>); the Python API additionally blends its trained character n-gram model.
+      </div>
+
+      <div data-tabs="sim">
+        <div class="sim-tabs" role="tablist" aria-label="Sentra simulations">
+          <button type="button" role="tab" id="tab-payment" data-tab-key="payment" aria-selected="true" tabindex="0">Payment risk</button>
+          <button type="button" role="tab" id="tab-message" data-tab-key="message" aria-selected="false" tabindex="-1">Scam message</button>
+          <button type="button" role="tab" id="tab-mule" data-tab-key="mule" aria-selected="false" tabindex="-1">Mule score</button>
+        </div>
+
+        <!-- Payment Risk Simulation -->
+        <section class="sim-panel" role="tabpanel" aria-labelledby="tab-payment" tabindex="0">
+          <div class="pill-row" role="group" aria-label="Payment presets">
+            <button type="button" class="pill-btn" data-pay-preset="normal" aria-pressed="false">Saved · ৳650</button>
+            <button type="button" class="pill-btn" data-pay-preset="callNew" aria-pressed="false">On call · new</button>
+            <button type="button" class="pill-btn" data-pay-preset="scamHold" aria-pressed="true">Scam call + SMS + mule</button>
+            <button type="button" class="pill-btn" data-pay-preset="reported" aria-pressed="false">Reported · new</button>
+          </div>
+
+          <div class="sim-card" aria-live="polite">
+            <div class="sim-result-top">
+              <span id="sim-verdict" class="sim-decision" data-action="hold">Hold · 60&nbsp;min</span>
+              <span id="sim-score" class="sim-number">0.927</span>
+            </div>
+            <div class="sim-bar" aria-hidden="true"><span id="sim-meter" data-action="hold"></span></div>
+            <p id="sim-eq" class="sim-formula"></p>
+            <ul id="sim-reasons" class="sim-reasons" aria-label="Reasons"></ul>
+            <details class="sim-json">
+              <summary>Simulated JSON</summary>
+              <pre><code id="sim-json" translate="no"></code></pre>
+            </details>
+          </div>
+
+          <form id="pay-form" class="sim-controls" autocomplete="off">
+            <div class="sim-row">
+              <label class="sim-toggle" for="pay-new">
+                <input type="checkbox" id="pay-new" name="new_recipient" checked>
+                <span>New recipient (0.15)</span>
+              </label>
+              <label class="sim-toggle" for="pay-call">
+                <input type="checkbox" id="pay-call" name="on_call" checked>
+                <span>On a phone call (0.45 / 0.20)</span>
+              </label>
+            </div>
+
+            <div class="sim-row">
+              <div class="sim-field">
+                <label for="pay-amount">Amount (৳)</label>
+                <input class="sim-input mono" type="number" inputmode="decimal" id="pay-amount" name="amount" min="1" max="10000000" step="50" value="15000" spellcheck="false">
+              </div>
+              <div class="sim-field">
+                <label for="pay-age">Account age (days)</label>
+                <input class="sim-input mono" type="number" inputmode="numeric" id="pay-age" name="recipient_account_age_days" min="0" max="3650" value="120" spellcheck="false">
+              </div>
+            </div>
+
+            <label class="sim-toggle" for="pay-baseline">
+              <input type="checkbox" id="pay-baseline" name="use_baseline" checked>
+              <span>Compare with sender history (৳500, ৳700, ৳600, ৳800)</span>
+            </label>
+
+            <div class="sim-row">
+              <div class="sim-field">
+                <label for="pay-reports">Unique reports <span id="pay-reports-val">0</span></label>
+                <input class="sim-range" type="range" id="pay-reports" name="reports" min="0" max="6" step="1" value="0">
+              </div>
+              <div class="sim-field">
+                <label for="pay-mule">Mule score <span id="pay-mule-val">0.97</span></label>
+                <input class="sim-range" type="range" id="pay-mule" name="mule_score" min="0" max="1" step="0.01" value="0.97">
+              </div>
+            </div>
+
+            <div class="sim-field">
+              <label for="pay-message">Prompt SMS or chat (optional)</label>
+              <textarea class="sim-textarea bn" id="pay-message" name="prompt_message" rows="3" placeholder="Bangla, Banglish, or English message…"></textarea>
+            </div>
+          </form>
+        </section>
+
+        <!-- Scam Message Simulation -->
+        <section class="sim-panel" role="tabpanel" aria-labelledby="tab-message" hidden>
+          <div id="msg-presets" class="pill-row" role="group" aria-label="Synthetic message examples"></div>
+
+          <div class="sim-controls">
+            <div class="sim-field">
+              <label for="msg-input">Message text</label>
+              <textarea class="sim-textarea bn" id="msg-input" name="message_text" rows="3" placeholder="Type a Bangla, Banglish, or English message…"></textarea>
+            </div>
+          </div>
+
+          <div class="sim-card" aria-live="polite">
+            <div class="sim-result-top">
+              <span id="msg-verdict" class="sim-decision" data-action="hold">Flagged as scam</span>
+              <span id="msg-score" class="sim-number">0.7075</span>
+            </div>
+            <div class="sim-bar" aria-hidden="true"><span id="msg-meter" data-action="hold"></span></div>
+            <p id="msg-safe" class="note-quiet" hidden>
+              <strong>Genuine provider warning recognized.</strong> <code translate="no">ASKS_SECRET</code> is suppressed so official OTP warnings are not flagged.
+            </p>
+            <ul id="msg-signals" class="sim-reasons" aria-label="Matched signals"></ul>
+            <details class="sim-json">
+              <summary>Simulated JSON</summary>
+              <pre><code id="msg-json" translate="no"></code></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- Mule Score Simulation -->
+        <section class="sim-panel" role="tabpanel" aria-labelledby="tab-mule" hidden>
+          <div class="pill-row" role="group" aria-label="Simulated network accounts">
+            <button type="button" class="pill-btn" data-mule-node="X013" aria-pressed="true">Layer-1 mule · X013</button>
+            <button type="button" class="pill-btn" data-mule-node="C01" aria-pressed="false">Collector · C01</button>
+            <button type="button" class="pill-btn" data-mule-node="M012" aria-pressed="false">Busy shop · M012</button>
+          </div>
+
+          <div class="sim-card" aria-live="polite">
+            <div class="sim-result-top">
+              <span id="mule-verdict" class="sim-decision" data-action="hold">Flagged as mule</span>
+              <span id="mule-score" class="sim-number">0.980</span>
+            </div>
+            <div class="sim-bar" aria-hidden="true"><span id="mule-meter" data-action="hold"></span></div>
+            <p id="mule-formula" class="sim-formula"></p>
+            <p id="mule-node-desc" style="margin-top: 0.9rem; font-size: 14.5px; color: var(--muted);"></p>
+          </div>
+
+          <div class="sim-controls">
+            <div class="sim-field">
+              <label for="mule-senders">Unique senders <span id="mule-senders-val">16</span></label>
+              <input class="sim-range" type="range" id="mule-senders" name="unique_senders" min="1" max="24" step="1" value="16">
+            </div>
+            <div class="sim-field">
+              <label for="mule-pass">Pass-through <span id="mule-pass-val">97%</span></label>
+              <input class="sim-range" type="range" id="mule-pass" name="pass_through" min="0" max="100" step="1" value="97">
+            </div>
+            <div class="sim-field">
+              <label for="mule-hold">Median hold time <span id="mule-hold-val">11&nbsp;min</span></label>
+              <input class="sim-range" type="range" id="mule-hold" name="median_hold_minutes" min="1" max="360" step="1" value="11">
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="bottom">
+      <span>© 2026 <span translate="no">Sentra</span></span>
+      <a href="how-it-works.html">How it works</a>
+      <a href="simulation.html" aria-current="page">Simulation</a>
+      <a href="api.html">API</a>
+    </footer>
+  </div>
+</body>
+</html>
